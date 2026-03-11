@@ -32,7 +32,6 @@
       font-weight: 700;
       text-align: center;
       margin-bottom: 6px;
-      color: #fff;
     }
 
     .subtitle {
@@ -40,6 +39,19 @@
       font-size: 13px;
       color: #555;
       margin-bottom: 28px;
+    }
+
+    .network-badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      text-align: center;
+      width: fit-content;
+      margin: 0 auto 24px;
     }
 
     .connect-btn {
@@ -96,9 +108,7 @@
       color: #6366f1;
     }
 
-    .input-group {
-      margin-bottom: 20px;
-    }
+    .input-group { margin-bottom: 20px; }
 
     .input-group label {
       display: block;
@@ -119,8 +129,11 @@
       font-size: 16px;
       outline: none;
       transition: border 0.2s;
+      -moz-appearance: textfield;
     }
 
+    .input-group input::-webkit-outer-spin-button,
+    .input-group input::-webkit-inner-spin-button { -webkit-appearance: none; }
     .input-group input:focus { border-color: #6366f1; }
 
     .buttons {
@@ -140,7 +153,7 @@
       transition: all 0.2s;
     }
 
-    .op-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .op-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
     .op-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
 
     .btn-add      { background: #22c55e; color: #000; }
@@ -162,7 +175,7 @@
       margin-bottom: 16px;
     }
 
-    .get-btn:hover { background: #6366f1; color: #fff; }
+    .get-btn:hover:not(:disabled) { background: #6366f1; color: #fff; }
     .get-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
     .status {
@@ -170,26 +183,12 @@
       text-align: center;
       min-height: 18px;
       color: #888;
+      word-break: break-all;
     }
 
     .status.success { color: #22c55e; }
     .status.error   { color: #ef4444; }
     .status.pending { color: #f59e0b; }
-
-    .network-badge {
-      display: inline-block;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      padding: 4px 12px;
-      font-size: 11px;
-      color: #94a3b8;
-      margin: 0 auto 20px;
-      display: block;
-      text-align: center;
-      width: fit-content;
-      margin: 0 auto 20px;
-    }
   </style>
 </head>
 <body>
@@ -199,9 +198,8 @@
   <p class="subtitle">Deployed on Sepolia Testnet</p>
   <span class="network-badge">🟢 Sepolia Testnet</span>
 
-  <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
-    Connect MetaMask
-  </button>
+  <!-- Always visible connect button -->
+  <button class="connect-btn" id="connectBtn">🦊 Connect MetaMask</button>
 
   <div class="wallet-info" id="walletInfo">
     Connected: <span id="walletAddress"></span>
@@ -214,19 +212,17 @@
 
   <div class="input-group">
     <label>Enter Number</label>
-    <input type="number" id="numInput" placeholder="e.g. 10" min="0" />
+    <input type="number" id="numInput" placeholder="e.g. 10" min="0"/>
   </div>
 
   <div class="buttons">
-    <button class="op-btn btn-add"      disabled id="addBtn"      onclick="operate('add')">      ＋ Add</button>
-    <button class="op-btn btn-subtract" disabled id="subtractBtn" onclick="operate('subtract')"> － Subtract</button>
-    <button class="op-btn btn-multiply" disabled id="multiplyBtn" onclick="operate('multiply')"> × Multiply</button>
-    <button class="op-btn btn-divide"   disabled id="divideBtn"   onclick="operate('division')"> ÷ Divide</button>
+    <button class="op-btn btn-add"      disabled id="addBtn">      ＋ Add</button>
+    <button class="op-btn btn-subtract" disabled id="subtractBtn"> － Subtract</button>
+    <button class="op-btn btn-multiply" disabled id="multiplyBtn"> × Multiply</button>
+    <button class="op-btn btn-divide"   disabled id="divideBtn">   ÷ Divide</button>
   </div>
 
-  <button class="get-btn" disabled id="getBtn" onclick="getResult()">
-    🔍 Get Current Result
-  </button>
+  <button class="get-btn" disabled id="getBtn">🔍 Get Current Result</button>
 
   <div class="status" id="status"></div>
 </div>
@@ -234,19 +230,25 @@
 <script>
   const CONTRACT_ADDRESS = "0x97aE711d26F4088E3A5968765BbFD9EDa165D4c7";
   const ABI = [
-    { "inputs": [{ "internalType": "uint256", "name": "num", "type": "uint256" }], "name": "add",      "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-    { "inputs": [{ "internalType": "uint256", "name": "num", "type": "uint256" }], "name": "division", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-    { "inputs": [{ "internalType": "uint256", "name": "num", "type": "uint256" }], "name": "multiply", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-    { "inputs": [{ "internalType": "uint256", "name": "num", "type": "uint256" }], "name": "subtract", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-    { "inputs": [], "name": "get", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" }
+    {"inputs":[{"internalType":"uint256","name":"num","type":"uint256"}],"name":"add","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"num","type":"uint256"}],"name":"division","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"num","type":"uint256"}],"name":"multiply","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"num","type":"uint256"}],"name":"subtract","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[],"name":"get","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"}
   ];
 
   let provider, signer, contract;
 
+  const connectBtn    = document.getElementById("connectBtn");
+  const walletInfo    = document.getElementById("walletInfo");
+  const walletAddress = document.getElementById("walletAddress");
+  const resultValue   = document.getElementById("resultValue");
+  const numInput      = document.getElementById("numInput");
+  const statusEl      = document.getElementById("status");
+
   function setStatus(msg, type = "") {
-    const el = document.getElementById("status");
-    el.textContent = msg;
-    el.className = "status " + type;
+    statusEl.textContent = msg;
+    statusEl.className = "status " + type;
   }
 
   function enableButtons(state) {
@@ -255,69 +257,135 @@
     });
   }
 
-  async function connectWallet() {
-    if (!window.ethereum) {
-      setStatus("MetaMask not found. Please install it.", "error");
+  // Listen for account/network changes
+  window.addEventListener("load", () => {
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", () => location.reload());
+      window.ethereum.on("chainChanged",    () => location.reload());
+    }
+  });
+
+  // ── CONNECT ──────────────────────────────────────────────
+  connectBtn.addEventListener("click", async () => {
+
+    // Check MetaMask only when button is clicked
+    if (typeof window.ethereum === "undefined") {
+      setStatus("MetaMask not installed! Please install it from metamask.io", "error");
+      window.open("https://metamask.io/download/", "_blank");
       return;
     }
-    try {
-      setStatus("Connecting...", "pending");
-      await window.ethereum.request({ method: "eth_requestAccounts" });
 
-      const network = await window.ethereum.request({ method: "eth_chainId" });
-      if (network !== "0xaa36a7") {
-        setStatus("Please switch MetaMask to Sepolia testnet.", "error");
-        return;
+    try {
+      connectBtn.disabled = true;
+      connectBtn.textContent = "Connecting...";
+      setStatus("Requesting wallet access...", "pending");
+
+      // Request accounts — triggers MetaMask popup
+      const accounts = await window.ethereum.request({
+        method: "eth_requestAccounts"
+      });
+
+      if (!accounts || accounts.length === 0) {
+        throw new Error("No accounts found.");
       }
 
+      // Check correct network
+      const chainId = await window.ethereum.request({ method: "eth_chainId" });
+
+      if (chainId !== "0xaa36a7") {
+        setStatus("Switching to Sepolia...", "pending");
+        try {
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: "0xaa36a7" }],
+          });
+        } catch (e) {
+          setStatus("Please switch MetaMask to Sepolia testnet manually!", "error");
+          connectBtn.disabled = false;
+          connectBtn.textContent = "🦊 Connect MetaMask";
+          return;
+        }
+      }
+
+      // Setup ethers
       provider = new ethers.BrowserProvider(window.ethereum);
       signer   = await provider.getSigner();
       contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
 
       const address = await signer.getAddress();
-      document.getElementById("walletAddress").textContent = address;
-      document.getElementById("walletInfo").style.display = "block";
-      document.getElementById("connectBtn").textContent = "✅ Connected";
-      document.getElementById("connectBtn").disabled = true;
+      const short   = address.slice(0,6) + "..." + address.slice(-4);
+
+      // Update UI
+      walletAddress.textContent = short;
+      walletInfo.style.display  = "block";
+      connectBtn.textContent    = "✅ Connected — " + short;
+      connectBtn.disabled       = true;
 
       enableButtons(true);
-      setStatus("Wallet connected successfully.", "success");
+      setStatus("Wallet connected successfully! ✅", "success");
       await getResult();
-    } catch (err) {
-      setStatus("Connection failed: " + err.message, "error");
-    }
-  }
 
+    } catch (err) {
+      connectBtn.disabled = false;
+      connectBtn.textContent = "🦊 Connect MetaMask";
+
+      if (err.code === 4001) {
+        setStatus("Connection rejected. Please try again.", "error");
+      } else if (err.code === -32002) {
+        setStatus("MetaMask popup already open — check your MetaMask extension!", "error");
+      } else {
+        setStatus("Error: " + err.message, "error");
+      }
+    }
+  });
+
+  // ── OPERATIONS ───────────────────────────────────────────
   async function operate(fnName) {
-    const input = document.getElementById("numInput").value.trim();
+    const input = numInput.value.trim();
     if (!input || isNaN(input) || Number(input) < 0) {
-      setStatus("Please enter a valid positive number.", "error");
-      return;
+      setStatus("Enter a valid positive number.", "error"); return;
+    }
+    if (fnName === "division" && Number(input) === 0) {
+      setStatus("Cannot divide/modulo by zero!", "error"); return;
     }
     try {
       setStatus("Sending transaction...", "pending");
       enableButtons(false);
       const tx = await contract[fnName](BigInt(input));
-      setStatus("Transaction sent. Waiting for confirmation...", "pending");
+      setStatus("Waiting for confirmation...", "pending");
       await tx.wait();
       setStatus("Transaction confirmed! ✅", "success");
       await getResult();
     } catch (err) {
-      setStatus("Error: " + (err.reason || err.message), "error");
+      err.code === 4001
+        ? setStatus("Transaction rejected.", "error")
+        : setStatus("Error: " + (err.reason || err.message), "error");
     } finally {
       enableButtons(true);
     }
   }
 
+  // ── GET RESULT ───────────────────────────────────────────
   async function getResult() {
     try {
       const val = await contract.get();
-      document.getElementById("resultValue").textContent = val.toString();
-      setStatus("Result fetched from chain.", "success");
+      resultValue.textContent = val.toString();
+      setStatus("Result fetched! ✅", "success");
     } catch (err) {
       setStatus("Could not fetch result: " + err.message, "error");
     }
   }
+
+  // ── BUTTON LISTENERS ─────────────────────────────────────
+  document.getElementById("addBtn")     .addEventListener("click", () => operate("add"));
+  document.getElementById("subtractBtn").addEventListener("click", () => operate("subtract"));
+  document.getElementById("multiplyBtn").addEventListener("click", () => operate("multiply"));
+  document.getElementById("divideBtn")  .addEventListener("click", () => operate("division"));
+  document.getElementById("getBtn")     .addEventListener("click", getResult);
+
+  numInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !document.getElementById("addBtn").disabled) operate("add");
+  });
 </script>
 </body>
 </html>
